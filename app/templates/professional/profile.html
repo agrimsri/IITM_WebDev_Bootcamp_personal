@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Professional Profile | Household Services{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="professional-panel bg-white border rounded-3 p-4">
+        <div class="mb-4">
+          <p class="text-uppercase small fw-semibold text-primary mb-2">Professional</p>
+          <h1 class="h3 fw-semibold mb-1">Profile</h1>
+          <p class="text-secondary mb-0">
+            Update contact details. Category is fixed after approval.
+          </p>
+        </div>
+
+        <dl class="row mb-4">
+          <dt class="col-sm-4">Name</dt>
+          <dd class="col-sm-8">{{ current_user.name }}</dd>
+          <dt class="col-sm-4">Email</dt>
+          <dd class="col-sm-8">{{ current_user.email }}</dd>
+          <dt class="col-sm-4">Category</dt>
+          <dd class="col-sm-8">{{ professional.category.name }}</dd>
+          <dt class="col-sm-4">Approval</dt>
+          <dd class="col-sm-8">{{ professional.approval_status.title() }}</dd>
+        </dl>
+
+        <form method="POST" action="{{ url_for('professional.profile') }}">
+          <div class="mb-3">
+            <label class="form-label" for="phone">Phone</label>
+            <input class="form-control" id="phone" name="phone" type="tel" value="{{ professional.phone }}" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="experience_years">Experience years</label>
+            <input
+              class="form-control"
+              id="experience_years"
+              name="experience_years"
+              type="number"
+              min="0"
+              value="{{ professional.experience_years }}"
+              required
+            >
+          </div>
+          <button class="btn btn-primary" type="submit">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

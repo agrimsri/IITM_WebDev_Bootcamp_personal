@@ -7,7 +7,7 @@
   <div class="mb-4">
     <p class="text-uppercase small fw-semibold text-primary mb-2">Admin</p>
     <h1 class="h3 fw-semibold mb-1">Service Requests</h1>
-    <p class="text-secondary mb-0">Read-only request list. Assignment and workflow arrive on Day 5.</p>
+    <p class="text-secondary mb-0">Assign pending requests to approved professionals by matching category.</p>
   </div>
 
   <div class="table-responsive bg-white border rounded-3">
@@ -20,6 +20,7 @@
           <th>Requested Date</th>
           <th>Status</th>
           <th>Description</th>
+          <th class="text-end">Assign</th>
         </tr>
       </thead>
       <tbody>
@@ -40,10 +41,32 @@
             <td>{{ request.requested_date }}</td>
             <td>{{ status_badge(request.status) }}</td>
             <td>{{ request.description }}</td>
+            <td class="text-end">
+              {% if request.status == "pending" %}
+                {% set matching_professionals = professionals_by_request.get(request.id, []) %}
+                {% if matching_professionals %}
+                  <form class="d-flex gap-2 justify-content-end" method="POST" action="{{ url_for('admin.assign_request', request_id=request.id) }}">
+                    <select class="form-select form-select-sm assign-select" name="professional_id" required>
+                      <option value="">Choose</option>
+                      {% for professional in matching_professionals %}
+                        <option value="{{ professional.id }}">
+                          {{ professional.user.name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                    <button class="btn btn-primary btn-sm" type="submit">Assign</button>
+                  </form>
+                {% else %}
+                  <span class="text-secondary small">No matching professional</span>
+                {% endif %}
+              {% else %}
+                <span class="text-secondary small">No action</span>
+              {% endif %}
+            </td>
           </tr>
         {% else %}
           <tr>
-            <td class="text-secondary text-center py-4" colspan="6">No service requests yet.</td>
+            <td class="text-secondary text-center py-4" colspan="7">No service requests yet.</td>
           </tr>
         {% endfor %}
       </tbody>

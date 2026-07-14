@@ -269,7 +269,7 @@ def toggle_customer_active(customer_id):
 @admin_bp.route("/requests")
 @login_required
 def requests():
-    """Read-only admin view of service requests."""
+    """Admin view of service requests with assignment choices."""
     if current_user.role != "admin":
         abort(403)
 
@@ -281,4 +281,70 @@ def requests():
     requests_query = requests_query.order_by(ServiceRequest.booking_date.desc())
     request_rows = requests_query.all()
 
-    return render_template("admin/requests.html", requests=request_rows)
+    professionals_by_request = {}
+    for service_request in request_rows:
+        if service_request.status != "pending":
+            continue
+
+        # Assignment is category-matched. The admin only sees professionals who
+        # are approved, active, and in the same category as the request.
+        professionals_query = Professional.query.filter_by(
+            category_id=service_request.category_id,
+            approval_status="approved",
+            is_suspended=False,
+        )
+        professionals_query = professionals_query.join(Professional.user)
+        professionals_query = professionals_query.filter_by(is_active=True, is_blacklisted=False)
+        professionals_query = professionals_query.options(joinedload(Professional.user))
+        professionals_query = professionals_query.order_by(Professional.id.desc())
+        professionals_by_request[service_request.id] = professionals_query.all()
+
+    return render_template(
+        "admin/requests.html",
+        requests=request_rows,
+        professionals_by_request=professionals_by_request,
+    )
+
+
+@admin_bp.route("/requests/<int:request_id>/assign", methods=["POST"])
+@login_required
+def assign_request(request_id):
+    """Assign a pending request to a matching approved professional."""
+    if current_user.role != "admin":
+        abort(403)
+
+    service_request = db.session.get(ServiceRequest, request_id)
+    if not service_request:
+        abort(404)
+
+    if service_request.status != "pending":
+        flash("Only pending requests can be assigned.", "warning")
+        return redirect(url_for("admin.requests"))
+
+    professional_id = request.form.get("professional_id", type=int)
+    if not professional_id:
+        flash("Please choose a professional to assign.", "danger")
+        return redirect(url_for("admin.requests"))
+
+    professional = db.session.get(Professional, professional_id)
+    if not professional:
+        abort(404)
+
+    if professional.category_id != service_request.category_id:
+        flash("That professional does not match the request category.", "danger")
+        return redirect(url_for("admin.requests"))
+
+    if professional.approval_status != "approved" or professional.is_suspended:
+        flash("That professional is not available for assignment.", "danger")
+        return redirect(url_for("admin.requests"))
+
+    if not professional.user.is_active or professional.user.is_blacklisted:
+        flash("That professional account cannot receive work right now.", "danger")
+        return redirect(url_for("admin.requests"))
+
+    service_request.professional = professional
+    service_request.status = "assigned"
+    db.session.commit()
+
+    flash("Request assigned to professional.", "success")
+    return redirect(url_for("admin.requests"))
