@@ -1,0 +1,18 @@
+{% macro status_badge(label) %}
+  {% set value = label or "unknown" %}
+  {% set color = {
+    "active": "success",
+    "approved": "success",
+    "completed": "success",
+    "pending": "warning",
+    "assigned": "info",
+    "accepted": "info",
+    "in_progress": "primary",
+    "inactive": "secondary",
+    "suspended": "danger",
+    "blacklisted": "danger",
+    "rejected": "danger",
+    "cancelled": "secondary"
+  }.get(value, "secondary") %}
+  <span class="badge text-bg-{{ color }}">{{ value.replace("_", " ").title() }}</span>
+{% endmacro %}

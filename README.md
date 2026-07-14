@@ -12,7 +12,7 @@ The project is built step by step in 7 days. Progress of each day is in a separa
 - **Database:** SQLite with Flask-SQLAlchemy
 - **Authentication:** Flask-Login with Werkzeug password hashing
 - **Frontend:** Jinja2 templates, Bootstrap 5, and custom CSS
-- **Current status:** Day 2 completed
+- **Current status:** Day 3 completed
 
 ## Setup
 
@@ -124,7 +124,54 @@ Expected result:
 
 ### Day 3 - Admin Module
 
-Upcoming.
+Day 3 adds the admin module. Admin users can now manage service categories,
+approve professionals, suspend users, and view service requests.
+
+What has been achieved:
+
+- Added an `admin` blueprint in `app/routes/admin.py`.
+- Moved the admin dashboard into the admin blueprint.
+- Added dashboard statistics for:
+  - total customers
+  - total professionals
+  - pending professional approvals
+  - active service requests
+  - completed service requests
+- Added service category management:
+  - list categories
+  - add categories
+  - edit categories
+  - activate or deactivate categories
+- Added professional management:
+  - view professionals
+  - approve pending professionals
+  - reject pending professionals
+  - suspend or restore professionals
+  - blacklist or unblacklist professionals
+- Added customer management:
+  - view customers
+  - suspend or restore customer login access
+- Added a read-only admin service request list.
+- Added reusable status badges for admin tables.
+
+How to verify Day 3:
+
+```bash
+python run.py
+```
+
+Login as the default admin:
+
+- Email: `admin@example.com`
+- Password: `admin123`
+
+Expected result:
+
+- Admin can open `/admin/dashboard`.
+- Admin can add, edit, deactivate, and reactivate a service category.
+- Admin can approve a pending professional, allowing that professional to log in.
+- Admin can suspend a customer, blocking that customer at login.
+- Admin dashboard counts update after admin actions.
 
 ### Day 4 - Customer Module
 

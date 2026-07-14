@@ -1,0 +1,284 @@
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
+from sqlalchemy.orm import joinedload
+
+from app.extensions import db
+from app.models import Customer, Professional, ServiceCategory, ServiceRequest
+
+
+admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+
+@admin_bp.route("/dashboard")
+@login_required
+def dashboard():
+    """Show simple platform statistics for the admin."""
+    if current_user.role != "admin":
+        abort(403)
+
+    # Keep each count as its own small query so beginners can see exactly what
+    # number is being calculated before it appears on the dashboard.
+    total_customers = Customer.query.count()
+    total_professionals = Professional.query.count()
+
+    pending_professionals_query = Professional.query.filter_by(approval_status="pending")
+    pending_professionals = pending_professionals_query.count()
+
+    active_statuses = ["pending", "assigned", "accepted", "in_progress"]
+    active_requests_query = ServiceRequest.query.filter(ServiceRequest.status.in_(active_statuses))
+    active_requests = active_requests_query.count()
+
+    completed_requests_query = ServiceRequest.query.filter_by(status="completed")
+    completed_requests = completed_requests_query.count()
+
+    stats = [
+        ("Total Customers", total_customers),
+        ("Total Professionals", total_professionals),
+        ("Pending Approvals", pending_professionals),
+        ("Active Requests", active_requests),
+        ("Completed Requests", completed_requests),
+    ]
+
+    return render_template("admin/dashboard.html", stats=stats)
+
+
+@admin_bp.route("/categories", methods=["GET", "POST"])
+@login_required
+def categories():
+    """List categories and handle the small add-category form."""
+    if current_user.role != "admin":
+        abort(403)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        description = request.form.get("description", "").strip()
+        base_price = request.form.get("base_price", type=float)
+        estimated_duration = request.form.get("estimated_duration", "").strip()
+
+        if not all([name, description, estimated_duration]) or base_price is None:
+            flash("Please fill in all category fields.", "danger")
+            return redirect(url_for("admin.categories"))
+
+        existing_category = ServiceCategory.query.filter_by(name=name).first()
+        if existing_category:
+            flash("A category with that name already exists.", "danger")
+            return redirect(url_for("admin.categories"))
+
+        category = ServiceCategory(
+            name=name,
+            description=description,
+            base_price=base_price,
+            estimated_duration=estimated_duration,
+        )
+        db.session.add(category)
+        db.session.commit()
+
+        flash("Service category added.", "success")
+        return redirect(url_for("admin.categories"))
+
+    categories_query = ServiceCategory.query.order_by(ServiceCategory.name)
+    category_rows = categories_query.all()
+    return render_template("admin/categories.html", categories=category_rows)
+
+
+@admin_bp.route("/categories/<int:category_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_category(category_id):
+    """Edit one category by id."""
+    if current_user.role != "admin":
+        abort(403)
+
+    category = db.session.get(ServiceCategory, category_id)
+    if not category:
+        abort(404)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        description = request.form.get("description", "").strip()
+        base_price = request.form.get("base_price", type=float)
+        estimated_duration = request.form.get("estimated_duration", "").strip()
+
+        if not all([name, description, estimated_duration]) or base_price is None:
+            flash("Please fill in all category fields.", "danger")
+            return render_template("admin/edit_category.html", category=category)
+
+        duplicate_query = ServiceCategory.query.filter(ServiceCategory.name == name)
+        duplicate_query = duplicate_query.filter(ServiceCategory.id != category.id)
+        duplicate_category = duplicate_query.first()
+        if duplicate_category:
+            flash("Another category already uses that name.", "danger")
+            return render_template("admin/edit_category.html", category=category)
+
+        category.name = name
+        category.description = description
+        category.base_price = base_price
+        category.estimated_duration = estimated_duration
+        db.session.commit()
+
+        flash("Service category updated.", "success")
+        return redirect(url_for("admin.categories"))
+
+    return render_template("admin/edit_category.html", category=category)
+
+
+@admin_bp.route("/categories/<int:category_id>/toggle", methods=["POST"])
+@login_required
+def toggle_category(category_id):
+    """Soft-delete or restore a category by flipping is_active."""
+    if current_user.role != "admin":
+        abort(403)
+
+    category = db.session.get(ServiceCategory, category_id)
+    if not category:
+        abort(404)
+
+    category.is_active = not category.is_active
+    db.session.commit()
+
+    flash("Category status changed.", "success")
+    return redirect(url_for("admin.categories"))
+
+
+@admin_bp.route("/professionals")
+@login_required
+def professionals():
+    """List professionals with approval, suspension, and blacklist controls."""
+    if current_user.role != "admin":
+        abort(403)
+
+    professionals_query = Professional.query.options(
+        joinedload(Professional.user),
+        joinedload(Professional.category),
+    )
+    professionals_query = professionals_query.order_by(Professional.approval_status, Professional.id.desc())
+    professional_rows = professionals_query.all()
+
+    return render_template("admin/professionals.html", professionals=professional_rows)
+
+
+@admin_bp.route("/professionals/<int:professional_id>/approve", methods=["POST"])
+@login_required
+def approve_professional(professional_id):
+    """Approve a pending professional so they can log in."""
+    if current_user.role != "admin":
+        abort(403)
+
+    professional = db.session.get(Professional, professional_id)
+    if not professional:
+        abort(404)
+
+    professional.approval_status = "approved"
+    professional.is_suspended = False
+    professional.user.is_blacklisted = False
+    db.session.commit()
+
+    flash("Professional approved.", "success")
+    return redirect(url_for("admin.professionals"))
+
+
+@admin_bp.route("/professionals/<int:professional_id>/reject", methods=["POST"])
+@login_required
+def reject_professional(professional_id):
+    """Reject a professional account request."""
+    if current_user.role != "admin":
+        abort(403)
+
+    professional = db.session.get(Professional, professional_id)
+    if not professional:
+        abort(404)
+
+    professional.approval_status = "rejected"
+    db.session.commit()
+
+    flash("Professional rejected.", "warning")
+    return redirect(url_for("admin.professionals"))
+
+
+@admin_bp.route("/professionals/<int:professional_id>/toggle-suspension", methods=["POST"])
+@login_required
+def toggle_professional_suspension(professional_id):
+    """Suspend or restore an approved professional."""
+    if current_user.role != "admin":
+        abort(403)
+
+    professional = db.session.get(Professional, professional_id)
+    if not professional:
+        abort(404)
+
+    professional.is_suspended = not professional.is_suspended
+    db.session.commit()
+
+    flash("Professional suspension status changed.", "success")
+    return redirect(url_for("admin.professionals"))
+
+
+@admin_bp.route("/professionals/<int:professional_id>/toggle-blacklist", methods=["POST"])
+@login_required
+def toggle_professional_blacklist(professional_id):
+    """Blacklist or restore the user account behind a professional profile."""
+    if current_user.role != "admin":
+        abort(403)
+
+    professional = db.session.get(Professional, professional_id)
+    if not professional:
+        abort(404)
+
+    professional.user.is_blacklisted = not professional.user.is_blacklisted
+    if professional.user.is_blacklisted:
+        professional.approval_status = "rejected"
+        professional.is_suspended = True
+
+    db.session.commit()
+
+    flash("Professional blacklist status changed.", "success")
+    return redirect(url_for("admin.professionals"))
+
+
+@admin_bp.route("/customers")
+@login_required
+def customers():
+    """List customers with a simple active/inactive toggle."""
+    if current_user.role != "admin":
+        abort(403)
+
+    customers_query = Customer.query.options(joinedload(Customer.user))
+    customers_query = customers_query.order_by(Customer.id.desc())
+    customer_rows = customers_query.all()
+
+    return render_template("admin/customers.html", customers=customer_rows)
+
+
+@admin_bp.route("/customers/<int:customer_id>/toggle-active", methods=["POST"])
+@login_required
+def toggle_customer_active(customer_id):
+    """Suspend or restore the user account behind a customer profile."""
+    if current_user.role != "admin":
+        abort(403)
+
+    customer = db.session.get(Customer, customer_id)
+    if not customer:
+        abort(404)
+
+    customer.user.is_active = not customer.user.is_active
+    db.session.commit()
+
+    flash("Customer account status changed.", "success")
+    return redirect(url_for("admin.customers"))
+
+
+@admin_bp.route("/requests")
+@login_required
+def requests():
+    """Read-only admin view of service requests."""
+    if current_user.role != "admin":
+        abort(403)
+
+    requests_query = ServiceRequest.query.options(
+        joinedload(ServiceRequest.customer).joinedload(Customer.user),
+        joinedload(ServiceRequest.professional).joinedload(Professional.user),
+        joinedload(ServiceRequest.category),
+    )
+    requests_query = requests_query.order_by(ServiceRequest.booking_date.desc())
+    request_rows = requests_query.all()
+
+    return render_template("admin/requests.html", requests=request_rows)

@@ -11,7 +11,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 def redirect_for_role(user):
     """Send each role to its own dashboard after login."""
     if user.role == "admin":
-        return redirect(url_for("main.admin_dashboard"))
+        return redirect(url_for("admin.dashboard"))
     if user.role == "customer":
         return redirect(url_for("main.customer_dashboard"))
     if user.role == "professional":
