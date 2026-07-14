@@ -1,5 +1,8 @@
 from datetime import datetime, timezone
 
+from flask_login import UserMixin
+from werkzeug.security import check_password_hash, generate_password_hash
+
 from app.extensions import db
 
 
@@ -8,7 +11,7 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     """Login account shared by admins, customers, and professionals."""
 
     id = db.Column(db.Integer, primary_key=True)
@@ -33,6 +36,14 @@ class User(db.Model):
         cascade="all, delete-orphan",
         uselist=False,
     )
+
+    def set_password(self, password):
+        """Store a hashed password instead of the plain text password."""
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        """Compare a login attempt with the stored password hash."""
+        return check_password_hash(self.password_hash, password)
 
     def __repr__(self):
         return f"<User {self.email} ({self.role})>"

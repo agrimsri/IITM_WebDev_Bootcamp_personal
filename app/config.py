@@ -19,3 +19,6 @@ class Config:
         "sqlite:///app.db",
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "[EMAIL_ADDRESS]")
+    ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+    

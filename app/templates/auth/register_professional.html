@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Professional Registration | Household Services{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="auth-panel border rounded-3 bg-white p-4">
+        <h1 class="h3 fw-semibold mb-3">Register as Professional</h1>
+        <form method="POST" action="{{ url_for('auth.register_professional') }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="name">Full name</label>
+              <input class="form-control" id="name" name="name" type="text" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="email">Email</label>
+              <input class="form-control" id="email" name="email" type="email" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="password">Password</label>
+              <input class="form-control" id="password" name="password" type="password" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="phone">Phone</label>
+              <input class="form-control" id="phone" name="phone" type="tel" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="category_id">Service category</label>
+              <select class="form-select" id="category_id" name="category_id" required>
+                {% for category in categories %}
+                  <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="experience_years">Experience years</label>
+              <input
+                class="form-control"
+                id="experience_years"
+                name="experience_years"
+                type="number"
+                min="0"
+                value="0"
+                required
+              >
+            </div>
+          </div>
+          <button class="btn btn-primary mt-4" type="submit">Submit for Approval</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

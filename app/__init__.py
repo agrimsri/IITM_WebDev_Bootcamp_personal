@@ -4,7 +4,25 @@ from flask import Flask
 
 from app.config import Config
 from app.extensions import db, login_manager
+from app.routes.auth import auth_bp
 from app.routes.main import main_bp
+from app.models import User
+
+ADMIN_EMAIL = Config.ADMIN_EMAIL
+ADMIN_PASSWORD = Config.ADMIN_PASSWORD
+
+def seed_admin():
+    """Create the default admin account if it does not already exist."""
+    admin = User.query.filter_by(email=ADMIN_EMAIL).first()
+    if admin:
+        print(f"Admin already exists: {ADMIN_EMAIL}")
+        return
+
+    admin = User(name="Admin User", email=ADMIN_EMAIL, role="admin")
+    admin.set_password(ADMIN_PASSWORD)
+    db.session.add(admin)
+    db.session.commit()
+    print(f"Created admin: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")
 
 
 def create_app(config_class=Config):
@@ -25,6 +43,8 @@ def create_app(config_class=Config):
     # connected here. This avoids circular imports as the project grows.
     db.init_app(app)
     login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
+    login_manager.login_message_category = "warning"
 
     # Import models after db is ready. SQLAlchemy registers model classes when
     # Python imports them, and db.create_all() needs that registry to make tables.
@@ -35,8 +55,8 @@ def create_app(config_class=Config):
         """Reload a logged-in user from the id stored in the session cookie."""
         return db.session.get(User, int(user_id))
 
-    # A blueprint groups related routes. Day 1 only has public pages, but later
-    # days will add auth, admin, customer, and professional blueprints.
+    # Blueprints group related routes so each feature area can stay readable.
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
 
     return app
