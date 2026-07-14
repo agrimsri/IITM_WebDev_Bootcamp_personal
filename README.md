@@ -1,0 +1,110 @@
+# Household Services Management System
+
+A beginner-friendly Flask web application for managing household services.
+Customers will be able to book services, professionals will be able to accept
+work, and admins will manage categories, approvals, users, and service requests.
+
+The project is built step by step in 7 days. Progress of each day is in a separate branch.
+
+## Project Overview
+
+- **Backend:** Flask with the application factory pattern
+- **Database:** SQLite with Flask-SQLAlchemy
+- **Authentication:** Flask-Login, prepared for Day 2 onward
+- **Frontend:** Jinja2 templates, Bootstrap 5, and custom CSS
+- **Current status:** Day 1 completed
+
+## Setup
+
+Create and activate a virtual environment.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies.
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the app.
+
+```bash
+python run.py
+```
+
+Open `http://127.0.0.1:5000/` in your browser.
+
+## Day-Wise Progress
+
+### Day 1 - Project Skeleton, Environment, and Database Models
+
+Day 1 sets up the base structure of the application. The app can now start,
+render a landing page, and create the SQLite database tables.
+
+What has been achieved:
+
+- Created the Flask application structure inside `app/`.
+- Added an application factory in `app/__init__.py`.
+- Added shared Flask extensions in `app/extensions.py`.
+- Added configuration in `app/config.py`.
+- Created SQLAlchemy models for:
+  - `User`
+  - `Customer`
+  - `Professional`
+  - `ServiceCategory`
+  - `ServiceRequest`
+- Added the main route for `/` in `app/routes/main.py`.
+- Added Bootstrap-based templates:
+  - `app/templates/base.html`
+  - `app/templates/index.html`
+- Added custom CSS in `app/static/css/style.css`.
+- Added `run.py`, which creates missing database tables before starting the app.
+- Added `.gitignore` rules for virtual environments, cache files, `.env`, and
+  the local `instance/` database folder.
+- Added pinned Python dependencies in `requirements.txt`.
+
+How to verify Day 1:
+
+```bash
+python run.py
+```
+
+Expected result:
+
+- The Flask app starts successfully.
+- The landing page opens at `http://127.0.0.1:5000/`.
+- The local database file is created at `instance/app.db`.
+- The database contains these tables: `user`, `customer`, `professional`,
+  `service_category`, and `service_request`.
+
+### Day 2 - Authentication and Role-Based Access
+
+Upcoming.
+
+### Day 3 - Admin Module
+
+Upcoming.
+
+### Day 4 - Customer Module
+
+Upcoming.
+
+### Day 5 - Professional Module
+
+Upcoming.
+
+### Day 6 - Search, Validation, and Status Rules
+
+Upcoming.
+
+### Day 7 - Polish and Final Review
+
+Upcoming.
+
+## Database Note
+
+The app uses SQLite. When `python run.py` starts, it creates missing tables in
+`instance/app.db` from the models in `app/models.py`.
