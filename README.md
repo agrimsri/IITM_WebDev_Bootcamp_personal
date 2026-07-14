@@ -12,7 +12,7 @@ The project is built step by step in 7 days. Progress of each day is in a separa
 - **Database:** SQLite with Flask-SQLAlchemy
 - **Authentication:** Flask-Login with Werkzeug password hashing
 - **Frontend:** Jinja2 templates, Bootstrap 5, and custom CSS
-- **Current status:** Day 4 completed
+- **Current status:** Day 5 completed
 
 ## Setup
 
@@ -213,7 +213,46 @@ Expected result:
 
 ### Day 5 - Professional Module
 
-Upcoming.
+Day 5 adds the professional module and the job lifecycle. Admins can assign
+pending requests to approved professionals, and professionals can move jobs
+through the work states.
+
+What has been achieved:
+
+- Added a `professional` blueprint in `app/routes/professional.py`.
+- Moved the professional dashboard into the professional blueprint.
+- Added admin assignment on `/admin/requests`.
+- Assignment only shows approved, active, non-suspended professionals from the
+  same service category as the request.
+- Added professional dashboard statistics for:
+  - assigned jobs
+  - in-progress jobs
+  - completed jobs
+- Added "My Jobs" at `/professional/requests`.
+- Added job actions:
+  - accept assigned job
+  - reject assigned job
+  - start accepted job
+  - complete in-progress job
+- Rejecting a job unassigns the professional and returns the request to Pending.
+- Added customer contact details to the professional job table.
+- Added professional profile view/edit at `/professional/profile`.
+- Kept service category fixed after approval so category eligibility remains
+  admin-controlled.
+
+How to verify Day 5:
+
+```bash
+python run.py
+```
+
+Expected result:
+
+- Admin can assign a pending request to an approved matching professional.
+- Assigned professional can see the request in "My Jobs".
+- Professional can Accept, Start Job, and Mark Complete.
+- Professional can Reject an assigned job, which returns it to Pending.
+- Customer "My Requests" reflects live status changes.
 
 ### Day 6 - Search, Validation, and Status Rules
 

@@ -10,6 +10,7 @@ body {
 .dashboard-shell,
 .admin-panel,
 .customer-panel,
+.professional-panel,
 .search-panel,
 .service-card,
 .stat-card {
@@ -26,4 +27,8 @@ body {
 .table td,
 .table th {
   vertical-align: middle;
+}
+
+.assign-select {
+  min-width: 12rem;
 }

@@ -15,7 +15,7 @@ def redirect_for_role(user):
     if user.role == "customer":
         return redirect(url_for("customer.dashboard"))
     if user.role == "professional":
-        return redirect(url_for("main.professional_dashboard"))
+        return redirect(url_for("professional.dashboard"))
 
     flash("Your account role is not recognized.", "danger")
     return redirect(url_for("main.index"))

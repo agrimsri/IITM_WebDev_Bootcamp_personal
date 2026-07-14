@@ -1,5 +1,4 @@
-from flask import Blueprint, abort, render_template
-from flask_login import current_user, login_required
+from flask import Blueprint, render_template
 
 
 main_bp = Blueprint("main", __name__)
@@ -10,12 +9,3 @@ def index():
     """Render the public landing page."""
     return render_template("index.html")
 
-
-@main_bp.route("/professional/dashboard")
-@login_required
-def professional_dashboard():
-    """Temporary Day 2 dashboard protected by an explicit professional role check."""
-    if current_user.role != "professional":
-        abort(403)
-
-    return render_template("professional/dashboard.html")
