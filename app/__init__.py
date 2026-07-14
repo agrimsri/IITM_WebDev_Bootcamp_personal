@@ -9,24 +9,6 @@ from app.routes.auth import auth_bp
 from app.routes.customer import customer_bp
 from app.routes.main import main_bp
 from app.routes.professional import professional_bp
-from app.models import User
-
-ADMIN_EMAIL = Config.ADMIN_EMAIL
-ADMIN_PASSWORD = Config.ADMIN_PASSWORD
-
-
-def seed_admin():
-    """Create the default admin account if it does not already exist."""
-    admin = User.query.filter_by(email=ADMIN_EMAIL).first()
-    if admin:
-        print(f"Admin already exists: {ADMIN_EMAIL}")
-        return
-
-    admin = User(name="Admin User", email=ADMIN_EMAIL, role="admin")
-    admin.set_password(ADMIN_PASSWORD)
-    db.session.add(admin)
-    db.session.commit()
-    print(f"Created admin: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")
 
 
 def create_app(config_class=Config):
