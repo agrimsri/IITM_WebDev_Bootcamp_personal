@@ -12,7 +12,7 @@ The project is built step by step in 7 days. Progress of each day is in a separa
 - **Database:** SQLite with Flask-SQLAlchemy
 - **Authentication:** Flask-Login with Werkzeug password hashing
 - **Frontend:** Jinja2 templates, Bootstrap 5, and custom CSS
-- **Current status:** Day 6 completed
+- **Current status:** Day 7 completed
 
 ## Setup
 
@@ -35,7 +35,29 @@ Run the app.
 python run.py
 ```
 
+`python run.py` creates the database tables and demo data automatically when
+needed.
+
 Open `http://127.0.0.1:5000/` in your browser.
+
+## Demo Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `admin123` |
+| Customer | `customer@example.com` | `customer123` |
+| Customer | `ravi@example.com` | `customer123` |
+| Professional | `plumber@example.com` | `pro123` |
+| Professional | `cleaner@example.com` | `pro123` |
+
+## Feature Summary
+
+- Role-based login for admins, customers, and professionals
+- Admin category management, approvals, suspensions, blacklists, and assignment
+- Customer service browsing, booking, request tracking, cancellation, and history
+- Professional job dashboard, job lifecycle actions, profile editing, and history
+- Server-side search and filtering using standard HTML forms
+- SQLite demo data seeded automatically through `run.py`
 
 ## Day-Wise Progress
 
@@ -292,9 +314,42 @@ Expected result:
 
 ### Day 7 - Polish and Final Review
 
-Upcoming.
+Day 7 turns the app into a demo-ready project. It improves the UI consistency,
+adds useful sample data, and documents how to walk through the finished system.
+
+What has been achieved:
+
+- Added role-colored navbar accents for admin, customer, professional, and public views.
+- Improved shared panel, table, form, and button styling.
+- Expanded automatic demo seeding inside `run.py`.
+- Added five realistic service categories.
+- Added demo customers and approved professionals.
+- Added sample requests across every major status:
+  - pending
+  - assigned
+  - accepted
+  - in progress
+  - completed
+  - cancelled
+- Confirmed dependencies are pinned in `requirements.txt`.
+- Added demo accounts to the README.
+- Added `DEMO.md` with a simple walkthrough script.
+
+How to verify Day 7:
+
+```bash
+python run.py
+```
+
+Expected result:
+
+- The app starts with demo data available.
+- Admin can inspect categories, users, and requests.
+- Customer and professional demo accounts can log in.
+- The end-to-end flow is demoable from booking through completion.
 
 ## Database Note
 
 The app uses SQLite. When `python run.py` starts, it creates missing tables in
-`instance/app.db` from the models in `app/models.py`.
+`instance/app.db` from the models in `app/models.py`. It also seeds demo data
+if the matching records do not already exist.
