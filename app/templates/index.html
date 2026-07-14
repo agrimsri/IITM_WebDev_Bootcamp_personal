@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome | Household Services{% endblock %}
+
+{% block content %}
+  <section class="py-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <p class="text-uppercase small fw-semibold text-primary mb-2">Day 1 app skeleton</p>
+        <h1 class="display-5 fw-bold">Welcome to Household Services</h1>
+        <p class="lead text-secondary mt-3">
+          A simple Flask application for booking trusted household service
+          professionals, built one readable layer at a time.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="service-panel border rounded-3 p-4 bg-light">
+          <h2 class="h5 fw-semibold">Today's checkpoint</h2>
+          <ul class="mb-0 text-secondary">
+            <li>Flask application factory is wired.</li>
+            <li>SQLite database models are defined.</li>
+            <li>Bootstrap template shell is rendering.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
