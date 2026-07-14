@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Services | Household Services{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center mb-4">
+    <div>
+      <p class="text-uppercase small fw-semibold text-primary mb-2">Customer</p>
+      <h1 class="h3 fw-semibold mb-1">Browse Services</h1>
+      <p class="text-secondary mb-0">Search active service categories and book the one you need.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('customer.my_requests') }}">My Requests</a>
+  </div>
+
+  <form class="search-panel bg-white border rounded-3 p-3 mb-4" method="GET" action="{{ url_for('customer.browse') }}">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label" for="q">Search by name</label>
+        <input class="form-control" id="q" name="q" type="search" value="{{ search_text }}" placeholder="plumb">
+      </div>
+      <div class="col-md-5">
+        <label class="form-label" for="category">Filter category</label>
+        <select class="form-select" id="category" name="category">
+          <option value="">All active categories</option>
+          {% for category in category_options %}
+            <option
+              value="{{ category.id }}"
+              {% if selected_category_id == category.id %}selected{% endif %}
+            >
+              {{ category.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-3">
+    {% for category in categories %}
+      <div class="col-md-6 col-xl-4">
+        <div class="service-card bg-white border rounded-3 p-3 h-100">
+          <div class="d-flex justify-content-between gap-3">
+            <h2 class="h5 fw-semibold mb-2">{{ category.name }}</h2>
+            <span class="fw-semibold text-primary">{{ "%.2f"|format(category.base_price) }}</span>
+          </div>
+          <p class="text-secondary">{{ category.description }}</p>
+          <p class="small text-secondary mb-3">Estimated duration: {{ category.estimated_duration }}</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('customer.new_request', category_id=category.id) }}">
+            Book Service
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="bg-white border rounded-3 p-4 text-center text-secondary">
+          No active services match your search.
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

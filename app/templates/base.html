@@ -37,7 +37,9 @@
                 <a class="nav-link" href="{{ url_for('admin.customers') }}">Customers</a>
                 <a class="nav-link" href="{{ url_for('admin.requests') }}">Requests</a>
               {% elif current_user.role == "customer" %}
-                <a class="nav-link" href="{{ url_for('main.customer_dashboard') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('customer.dashboard') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('customer.browse') }}">Browse</a>
+                <a class="nav-link" href="{{ url_for('customer.my_requests') }}">My Requests</a>
               {% elif current_user.role == "professional" %}
                 <a class="nav-link" href="{{ url_for('main.professional_dashboard') }}">Dashboard</a>
               {% endif %}

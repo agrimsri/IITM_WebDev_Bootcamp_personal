@@ -9,6 +9,9 @@ body {
 .auth-panel,
 .dashboard-shell,
 .admin-panel,
+.customer-panel,
+.search-panel,
+.service-card,
 .stat-card {
   box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 8%);
 }

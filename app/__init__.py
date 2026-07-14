@@ -6,6 +6,7 @@ from app.config import Config
 from app.extensions import db, login_manager
 from app.routes.admin import admin_bp
 from app.routes.auth import auth_bp
+from app.routes.customer import customer_bp
 from app.routes.main import main_bp
 from app.models import User
 
@@ -61,5 +62,6 @@ def create_app(config_class=Config):
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(customer_bp)
 
     return app
