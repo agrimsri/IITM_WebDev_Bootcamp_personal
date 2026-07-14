@@ -11,16 +11,6 @@ def index():
     return render_template("index.html")
 
 
-@main_bp.route("/customer/dashboard")
-@login_required
-def customer_dashboard():
-    """Temporary Day 2 dashboard protected by an explicit customer role check."""
-    if current_user.role != "customer":
-        abort(403)
-
-    return render_template("customer/dashboard.html")
-
-
 @main_bp.route("/professional/dashboard")
 @login_required
 def professional_dashboard():

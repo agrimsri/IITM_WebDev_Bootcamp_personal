@@ -12,7 +12,7 @@ The project is built step by step in 7 days. Progress of each day is in a separa
 - **Database:** SQLite with Flask-SQLAlchemy
 - **Authentication:** Flask-Login with Werkzeug password hashing
 - **Frontend:** Jinja2 templates, Bootstrap 5, and custom CSS
-- **Current status:** Day 3 completed
+- **Current status:** Day 4 completed
 
 ## Setup
 
@@ -175,7 +175,41 @@ Expected result:
 
 ### Day 4 - Customer Module
 
-Upcoming.
+Day 4 adds the customer module. Customers can now browse active services,
+search/filter categories, create service requests, view their own requests, and
+cancel requests that are still pending.
+
+What has been achieved:
+
+- Added a `customer` blueprint in `app/routes/customer.py`.
+- Moved the customer dashboard into the customer blueprint.
+- Added customer dashboard statistics for:
+  - active requests
+  - completed requests
+  - cancelled requests
+- Added service browsing at `/customer/browse`.
+- Added server-side search by service name.
+- Added server-side category filtering through query parameters.
+- Added new service request creation at `/customer/requests/new`.
+- Prefilled the request address from the customer profile.
+- Added "My Requests" at `/customer/requests`.
+- Added status badges and assigned professional display in the request table.
+- Added cancel action for requests with `status="pending"`.
+- Kept customer route protection simple with visible role checks.
+
+How to verify Day 4:
+
+```bash
+python run.py
+```
+
+Expected result:
+
+- A customer can log in and open `/customer/dashboard`.
+- A customer can search for a service, such as `plumb`, from `/customer/browse`.
+- A customer can create a request and see it listed as Pending in "My Requests".
+- The Cancel button appears only for pending requests.
+- Cancelling a pending request changes its status to Cancelled.
 
 ### Day 5 - Professional Module
 

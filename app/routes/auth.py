@@ -13,7 +13,7 @@ def redirect_for_role(user):
     if user.role == "admin":
         return redirect(url_for("admin.dashboard"))
     if user.role == "customer":
-        return redirect(url_for("main.customer_dashboard"))
+        return redirect(url_for("customer.dashboard"))
     if user.role == "professional":
         return redirect(url_for("main.professional_dashboard"))
 
@@ -78,7 +78,7 @@ def register_customer():
 
         login_user(user)
         flash("Customer account created. Welcome in!", "success")
-        return redirect(url_for("main.customer_dashboard"))
+        return redirect(url_for("customer.dashboard"))
 
     return render_template("auth/register_customer.html")
 
