@@ -10,9 +10,9 @@ The project is built step by step in 7 days. Progress of each day is in a separa
 
 - **Backend:** Flask with the application factory pattern
 - **Database:** SQLite with Flask-SQLAlchemy
-- **Authentication:** Flask-Login, prepared for Day 2 onward
+- **Authentication:** Flask-Login with Werkzeug password hashing
 - **Frontend:** Jinja2 templates, Bootstrap 5, and custom CSS
-- **Current status:** Day 1 completed
+- **Current status:** Day 2 completed
 
 ## Setup
 
@@ -82,7 +82,45 @@ Expected result:
 
 ### Day 2 - Authentication and Role-Based Access
 
-Upcoming.
+Day 2 adds registration, login, logout, role-based redirects, and simple
+dashboard stubs for each role.
+
+What has been achieved:
+
+- Added Flask-Login user loading and login configuration.
+- Updated `User` to inherit from `UserMixin`.
+- Added `set_password()` and `check_password()` helpers using Werkzeug hashing.
+- Added customer registration at `/auth/register/customer`.
+- Added professional registration at `/auth/register/professional`.
+- Professional accounts are created with `approval_status="pending"` and cannot
+  log in until approved.
+- Added login at `/auth/login`.
+- Added logout at `/auth/logout`.
+- Added role-based dashboard stubs:
+  - `/admin/dashboard`
+  - `/customer/dashboard`
+  - `/professional/dashboard`
+- Added simple role checks inside each dashboard route.
+- Added dynamic navbar links for logged-in and logged-out users.
+- Added automatic admin creation inside `run.py`.
+
+How to verify Day 2:
+
+```bash
+python run.py
+```
+
+Default admin:
+
+- Email: `admin@example.com`
+- Password: `admin123`
+
+Expected result:
+
+- A customer can register and is redirected to the customer dashboard.
+- A professional can register but must wait for admin approval before login.
+- The default admin can log in and reach the admin dashboard.
+- A logged-in customer is blocked from manually opening the admin dashboard.
 
 ### Day 3 - Admin Module
 

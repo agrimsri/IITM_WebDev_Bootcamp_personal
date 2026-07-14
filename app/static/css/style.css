@@ -5,3 +5,15 @@ body {
 .service-panel {
   box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 8%);
 }
+
+.auth-panel,
+.dashboard-shell {
+  box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 8%);
+}
+
+.dashboard-shell {
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+}
