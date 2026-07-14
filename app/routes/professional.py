@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy.orm import joinedload
@@ -56,8 +58,29 @@ def requests():
         abort(403)
 
     professional = current_professional_profile()
+    status = request.args.get("status", "").strip()
+    date_from_text = request.args.get("date_from", "").strip()
+    date_to_text = request.args.get("date_to", "").strip()
 
     jobs_query = ServiceRequest.query.filter_by(professional_id=professional.id)
+
+    if status:
+        jobs_query = jobs_query.filter_by(status=status)
+
+    if date_from_text:
+        try:
+            date_from = date.fromisoformat(date_from_text)
+            jobs_query = jobs_query.filter(ServiceRequest.requested_date >= date_from)
+        except ValueError:
+            flash("Start date filter is invalid.", "warning")
+
+    if date_to_text:
+        try:
+            date_to = date.fromisoformat(date_to_text)
+            jobs_query = jobs_query.filter(ServiceRequest.requested_date <= date_to)
+        except ValueError:
+            flash("End date filter is invalid.", "warning")
+
     jobs_query = jobs_query.options(
         joinedload(ServiceRequest.customer).joinedload(Customer.user),
         joinedload(ServiceRequest.category),
@@ -65,7 +88,34 @@ def requests():
     jobs_query = jobs_query.order_by(ServiceRequest.requested_date.desc())
     jobs = jobs_query.all()
 
-    return render_template("professional/requests.html", jobs=jobs)
+    return render_template(
+        "professional/requests.html",
+        jobs=jobs,
+        selected_status=status,
+        date_from=date_from_text,
+        date_to=date_to_text,
+    )
+
+
+@professional_bp.route("/history")
+@login_required
+def history():
+    """Show completed jobs for the logged-in professional."""
+    if current_user.role != "professional":
+        abort(403)
+
+    professional = current_professional_profile()
+
+    history_query = ServiceRequest.query.filter_by(professional_id=professional.id)
+    history_query = history_query.filter_by(status="completed")
+    history_query = history_query.options(
+        joinedload(ServiceRequest.customer).joinedload(Customer.user),
+        joinedload(ServiceRequest.category),
+    )
+    history_query = history_query.order_by(ServiceRequest.requested_date.desc())
+    jobs = history_query.all()
+
+    return render_template("professional/history.html", jobs=jobs)
 
 
 @professional_bp.route("/requests/<int:request_id>/accept", methods=["POST"])

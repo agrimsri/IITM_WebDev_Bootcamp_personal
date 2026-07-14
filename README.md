@@ -12,7 +12,7 @@ The project is built step by step in 7 days. Progress of each day is in a separa
 - **Database:** SQLite with Flask-SQLAlchemy
 - **Authentication:** Flask-Login with Werkzeug password hashing
 - **Frontend:** Jinja2 templates, Bootstrap 5, and custom CSS
-- **Current status:** Day 5 completed
+- **Current status:** Day 6 completed
 
 ## Setup
 
@@ -256,7 +256,39 @@ Expected result:
 
 ### Day 6 - Search, Validation, and Status Rules
 
-Upcoming.
+Day 6 adds search, filtering, validation, and history views. The app now gives
+each role better ways to find records and protects common bad inputs.
+
+What has been achieved:
+
+- Added admin search/filter for professionals by name, email, and approval status.
+- Added admin search/filter for customers by name, email, and account status.
+- Added admin search/filter for requests by customer, professional, service,
+  description, or status.
+- Added professional job filtering by status and requested date range.
+- Added simple email validation during registration.
+- Added duplicate email handling for both customer and professional registration.
+- Added past-date validation for new customer service requests.
+- Added category deactivation protection when active requests exist.
+- Added customer service history at `/customer/history`.
+- Added professional completed job history at `/professional/history`.
+- Kept validation in plain Python with flash messages, so the code remains easy
+  for first-time builders to read.
+
+How to verify Day 6:
+
+```bash
+python run.py
+```
+
+Expected result:
+
+- Admin can find a professional by partial name or email.
+- Admin can filter requests by status.
+- Registering with an invalid or duplicate email shows a clear error.
+- Creating a request with a past date is rejected.
+- Customer history shows only Completed and Cancelled requests.
+- Professional history shows only Completed jobs.
 
 ### Day 7 - Polish and Final Review
 

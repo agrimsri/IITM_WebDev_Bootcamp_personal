@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros/status_badge.html" import status_badge %}
+
+{% block title %}Service History | Household Services{% endblock %}
+
+{% block content %}
+  <div class="mb-4">
+    <p class="text-uppercase small fw-semibold text-primary mb-2">Customer</p>
+    <h1 class="h3 fw-semibold mb-1">Service History</h1>
+    <p class="text-secondary mb-0">Completed and cancelled requests are kept here.</p>
+  </div>
+
+  <div class="table-responsive bg-white border rounded-3">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Requested Date</th>
+          <th>Professional</th>
+          <th>Status</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for service_request in service_requests %}
+          <tr>
+            <td>{{ service_request.category.name }}</td>
+            <td>{{ service_request.requested_date }}</td>
+            <td>
+              {% if service_request.professional %}
+                {{ service_request.professional.user.name }}
+              {% else %}
+                <span class="text-secondary">Not assigned</span>
+              {% endif %}
+            </td>
+            <td>{{ status_badge(service_request.status) }}</td>
+            <td>{{ service_request.description }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="text-secondary text-center py-4" colspan="5">No completed or cancelled requests yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

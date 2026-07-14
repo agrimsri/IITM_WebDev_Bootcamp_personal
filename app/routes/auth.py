@@ -26,6 +26,15 @@ def find_user_by_email(email):
     return User.query.filter_by(email=email.strip().lower()).first()
 
 
+def is_valid_email(email):
+    """Tiny beginner-friendly email check.
+
+    This is not a full email parser. It catches common mistakes while keeping
+    validation readable for first-time app builders.
+    """
+    return "@" in email and "." in email.split("@")[-1]
+
+
 def ensure_starter_category():
     """Create one category so Day 2 professional registration has a valid choice.
 
@@ -65,6 +74,10 @@ def register_customer():
             flash("Please fill in all customer registration fields.", "danger")
             return render_template("auth/register_customer.html")
 
+        if not is_valid_email(email):
+            flash("Please enter a valid email address.", "danger")
+            return render_template("auth/register_customer.html")
+
         if find_user_by_email(email):
             flash("An account already exists with that email.", "danger")
             return render_template("auth/register_customer.html")
@@ -102,6 +115,10 @@ def register_professional():
 
         if not all([name, email, password, phone, category_id]) or experience_years is None:
             flash("Please fill in all professional registration fields.", "danger")
+            return render_template("auth/register_professional.html", categories=categories)
+
+        if not is_valid_email(email):
+            flash("Please enter a valid email address.", "danger")
             return render_template("auth/register_professional.html", categories=categories)
 
         if experience_years < 0:

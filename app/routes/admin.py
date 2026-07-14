@@ -1,9 +1,10 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
 from app.extensions import db
-from app.models import Customer, Professional, ServiceCategory, ServiceRequest
+from app.models import Customer, Professional, ServiceCategory, ServiceRequest, User
 
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -132,6 +133,16 @@ def toggle_category(category_id):
     if not category:
         abort(404)
 
+    if category.is_active:
+        active_statuses = ["pending", "assigned", "accepted", "in_progress"]
+        active_requests_query = ServiceRequest.query.filter_by(category_id=category.id)
+        active_requests_query = active_requests_query.filter(ServiceRequest.status.in_(active_statuses))
+        active_request_count = active_requests_query.count()
+
+        if active_request_count > 0:
+            flash("Cannot deactivate a category with active service requests.", "warning")
+            return redirect(url_for("admin.categories"))
+
     category.is_active = not category.is_active
     db.session.commit()
 
@@ -146,14 +157,33 @@ def professionals():
     if current_user.role != "admin":
         abort(403)
 
+    search_text = request.args.get("q", "").strip()
+    approval_status = request.args.get("status", "").strip()
+
     professionals_query = Professional.query.options(
         joinedload(Professional.user),
         joinedload(Professional.category),
     )
+
+    if search_text:
+        like_pattern = f"%{search_text}%"
+        matching_name = User.name.ilike(like_pattern)
+        matching_email = User.email.ilike(like_pattern)
+        matching_user = Professional.user.has(or_(matching_name, matching_email))
+        professionals_query = professionals_query.filter(matching_user)
+
+    if approval_status:
+        professionals_query = professionals_query.filter_by(approval_status=approval_status)
+
     professionals_query = professionals_query.order_by(Professional.approval_status, Professional.id.desc())
     professional_rows = professionals_query.all()
 
-    return render_template("admin/professionals.html", professionals=professional_rows)
+    return render_template(
+        "admin/professionals.html",
+        professionals=professional_rows,
+        search_text=search_text,
+        selected_status=approval_status,
+    )
 
 
 @admin_bp.route("/professionals/<int:professional_id>/approve", methods=["POST"])
@@ -241,11 +271,32 @@ def customers():
     if current_user.role != "admin":
         abort(403)
 
+    search_text = request.args.get("q", "").strip()
+    access_status = request.args.get("status", "").strip()
+
     customers_query = Customer.query.options(joinedload(Customer.user))
+
+    if search_text:
+        like_pattern = f"%{search_text}%"
+        matching_name = User.name.ilike(like_pattern)
+        matching_email = User.email.ilike(like_pattern)
+        matching_user = Customer.user.has(or_(matching_name, matching_email))
+        customers_query = customers_query.filter(matching_user)
+
+    if access_status == "active":
+        customers_query = customers_query.filter(Customer.user.has(User.is_active.is_(True)))
+    elif access_status == "suspended":
+        customers_query = customers_query.filter(Customer.user.has(User.is_active.is_(False)))
+
     customers_query = customers_query.order_by(Customer.id.desc())
     customer_rows = customers_query.all()
 
-    return render_template("admin/customers.html", customers=customer_rows)
+    return render_template(
+        "admin/customers.html",
+        customers=customer_rows,
+        search_text=search_text,
+        selected_status=access_status,
+    )
 
 
 @admin_bp.route("/customers/<int:customer_id>/toggle-active", methods=["POST"])
@@ -273,11 +324,48 @@ def requests():
     if current_user.role != "admin":
         abort(403)
 
+    search_text = request.args.get("q", "").strip()
+    status = request.args.get("status", "").strip()
+
     requests_query = ServiceRequest.query.options(
         joinedload(ServiceRequest.customer).joinedload(Customer.user),
         joinedload(ServiceRequest.professional).joinedload(Professional.user),
         joinedload(ServiceRequest.category),
     )
+
+    if search_text:
+        like_pattern = f"%{search_text}%"
+        matching_status = ServiceRequest.status.ilike(like_pattern)
+        matching_description = ServiceRequest.description.ilike(like_pattern)
+        matching_category = ServiceRequest.category.has(ServiceCategory.name.ilike(like_pattern))
+
+        matching_customer_name = User.name.ilike(like_pattern)
+        matching_customer_email = User.email.ilike(like_pattern)
+        matching_customer_user = Customer.user.has(
+            or_(matching_customer_name, matching_customer_email)
+        )
+        matching_customer = ServiceRequest.customer.has(matching_customer_user)
+
+        matching_professional_name = User.name.ilike(like_pattern)
+        matching_professional_email = User.email.ilike(like_pattern)
+        matching_professional_user = Professional.user.has(
+            or_(matching_professional_name, matching_professional_email)
+        )
+        matching_professional = ServiceRequest.professional.has(matching_professional_user)
+
+        requests_query = requests_query.filter(
+            or_(
+                matching_status,
+                matching_description,
+                matching_category,
+                matching_customer,
+                matching_professional,
+            )
+        )
+
+    if status:
+        requests_query = requests_query.filter_by(status=status)
+
     requests_query = requests_query.order_by(ServiceRequest.booking_date.desc())
     request_rows = requests_query.all()
 
@@ -303,6 +391,8 @@ def requests():
         "admin/requests.html",
         requests=request_rows,
         professionals_by_request=professionals_by_request,
+        search_text=search_text,
+        selected_status=status,
     )
 
 

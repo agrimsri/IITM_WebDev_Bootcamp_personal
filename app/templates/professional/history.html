@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros/status_badge.html" import status_badge %}
+
+{% block title %}Job History | Household Services{% endblock %}
+
+{% block content %}
+  <div class="mb-4">
+    <p class="text-uppercase small fw-semibold text-primary mb-2">Professional</p>
+    <h1 class="h3 fw-semibold mb-1">Job History</h1>
+    <p class="text-secondary mb-0">Completed jobs are listed here for quick review.</p>
+  </div>
+
+  <div class="table-responsive bg-white border rounded-3">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Service</th>
+          <th>Requested Date</th>
+          <th>Status</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ job.customer.user.name }}</div>
+              <div class="small text-secondary">{{ job.customer.phone }}</div>
+            </td>
+            <td>{{ job.category.name }}</td>
+            <td>{{ job.requested_date }}</td>
+            <td>{{ status_badge(job.status) }}</td>
+            <td>{{ job.description }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="text-secondary text-center py-4" colspan="5">No completed jobs yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
