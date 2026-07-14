@@ -129,6 +129,15 @@ def new_request():
                 selected_category_id=category_id,
             )
 
+        if requested_date < date.today():
+            flash("Requested date cannot be in the past.", "danger")
+            return render_template(
+                "customer/new_request.html",
+                categories=categories,
+                customer=customer,
+                selected_category_id=category_id,
+            )
+
         category = db.session.get(ServiceCategory, category_id)
         if not category or not category.is_active:
             flash("Please choose an active service category.", "danger")
@@ -179,6 +188,28 @@ def my_requests():
     service_requests = requests_query.all()
 
     return render_template("customer/my_requests.html", service_requests=service_requests)
+
+
+@customer_bp.route("/history")
+@login_required
+def history():
+    """Show completed and cancelled requests for the logged-in customer."""
+    if current_user.role != "customer":
+        abort(403)
+
+    customer = current_customer_profile()
+
+    history_statuses = ["completed", "cancelled"]
+    history_query = ServiceRequest.query.filter_by(customer_id=customer.id)
+    history_query = history_query.filter(ServiceRequest.status.in_(history_statuses))
+    history_query = history_query.options(
+        joinedload(ServiceRequest.category),
+        joinedload(ServiceRequest.professional).joinedload(Professional.user),
+    )
+    history_query = history_query.order_by(ServiceRequest.booking_date.desc())
+    service_requests = history_query.all()
+
+    return render_template("customer/history.html", service_requests=service_requests)
 
 
 @customer_bp.route("/requests/<int:request_id>/cancel", methods=["POST"])

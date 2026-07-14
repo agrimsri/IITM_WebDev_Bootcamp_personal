@@ -40,9 +40,11 @@
                 <a class="nav-link" href="{{ url_for('customer.dashboard') }}">Dashboard</a>
                 <a class="nav-link" href="{{ url_for('customer.browse') }}">Browse</a>
                 <a class="nav-link" href="{{ url_for('customer.my_requests') }}">My Requests</a>
+                <a class="nav-link" href="{{ url_for('customer.history') }}">History</a>
               {% elif current_user.role == "professional" %}
                 <a class="nav-link" href="{{ url_for('professional.dashboard') }}">Dashboard</a>
                 <a class="nav-link" href="{{ url_for('professional.requests') }}">My Jobs</a>
+                <a class="nav-link" href="{{ url_for('professional.history') }}">History</a>
                 <a class="nav-link" href="{{ url_for('professional.profile') }}">Profile</a>
               {% endif %}
               <span class="navbar-text small text-secondary">
