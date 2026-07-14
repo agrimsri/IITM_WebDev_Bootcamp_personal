@@ -1,10 +1,7 @@
 from app import create_app, seed_admin
 from app.extensions import db
-from app.models import User
-
 
 app = create_app()
-
 
 if __name__ == "__main__":
     # Day 1 keeps setup beginner-friendly: when this file runs directly, Flask

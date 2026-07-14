@@ -4,12 +4,14 @@ from flask import Flask
 
 from app.config import Config
 from app.extensions import db, login_manager
+from app.routes.admin import admin_bp
 from app.routes.auth import auth_bp
 from app.routes.main import main_bp
 from app.models import User
 
 ADMIN_EMAIL = Config.ADMIN_EMAIL
 ADMIN_PASSWORD = Config.ADMIN_PASSWORD
+
 
 def seed_admin():
     """Create the default admin account if it does not already exist."""
@@ -58,5 +60,6 @@ def create_app(config_class=Config):
     # Blueprints group related routes so each feature area can stay readable.
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
 
     return app

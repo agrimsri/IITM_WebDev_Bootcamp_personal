@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "macros/status_badge.html" import status_badge %}
+
+{% block title %}Professionals | Household Services{% endblock %}
+
+{% block content %}
+  <div class="mb-4">
+    <p class="text-uppercase small fw-semibold text-primary mb-2">Admin</p>
+    <h1 class="h3 fw-semibold mb-1">Professionals</h1>
+    <p class="text-secondary mb-0">Approve new professionals and control access for existing ones.</p>
+  </div>
+
+  <div class="table-responsive bg-white border rounded-3">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Experience</th>
+          <th>Status</th>
+          <th>Access</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for professional in professionals %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ professional.user.name }}</div>
+              <div class="small text-secondary">{{ professional.user.email }} | {{ professional.phone }}</div>
+            </td>
+            <td>{{ professional.category.name }}</td>
+            <td>{{ professional.experience_years }} years</td>
+            <td>{{ status_badge(professional.approval_status) }}</td>
+            <td>
+              {% if professional.user.is_blacklisted %}
+                {{ status_badge("blacklisted") }}
+              {% elif professional.is_suspended %}
+                {{ status_badge("suspended") }}
+              {% else %}
+                {{ status_badge("active") }}
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-flex flex-wrap justify-content-end gap-2">
+                {% if professional.approval_status == "pending" %}
+                  <form method="POST" action="{{ url_for('admin.approve_professional', professional_id=professional.id) }}">
+                    <button class="btn btn-success btn-sm" type="submit">Approve</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin.reject_professional', professional_id=professional.id) }}">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+                  </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('admin.toggle_professional_suspension', professional_id=professional.id) }}">
+                  <button class="btn btn-outline-secondary btn-sm" type="submit">
+                    {{ "Restore" if professional.is_suspended else "Suspend" }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.toggle_professional_blacklist', professional_id=professional.id) }}">
+                  <button class="btn btn-outline-danger btn-sm" type="submit">
+                    {{ "Unblacklist" if professional.user.is_blacklisted else "Blacklist" }}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="text-secondary text-center py-4" colspan="6">No professionals yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
