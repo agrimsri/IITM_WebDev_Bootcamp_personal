@@ -1,73 +1,100 @@
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f7f7f5;
+  --color-border: #e6e6e3;
+  --color-text: #1a1a1a;
+  --color-text-muted: #6b6b68;
+  --color-accent: #2b2b6f;
+  --color-accent-hover: #1f1f52;
+
+  --bs-body-bg: var(--color-bg);
+  --bs-body-color: var(--color-text);
+  --bs-body-font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-primary: var(--color-accent);
+  --bs-primary-rgb: 43, 43, 111;
+  --bs-link-color: var(--color-accent);
+  --bs-link-hover-color: var(--color-accent-hover);
+  --bs-border-color: var(--color-border);
+  --bs-border-radius: .75rem;
+  --bs-border-radius-lg: 1rem;
+  --bs-focus-ring-color: rgba(43, 43, 111, .25);
+}
+
 body {
-  background: #f7f8fb;
-  color: #172033;
+  background:
+    linear-gradient(180deg, var(--color-surface) 0, var(--color-bg) 22rem);
 }
 
 .app-navbar {
-  background: #ffffff;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(12px);
 }
 
-.role-admin .app-navbar {
-  border-top: 0.25rem solid #0d6efd;
+.navbar-brand {
+  color: var(--color-accent);
 }
 
-.role-customer .app-navbar {
-  border-top: 0.25rem solid #198754;
+.btn {
+  transition: transform .15s ease, box-shadow .15s ease;
 }
 
-.role-professional .app-navbar {
-  border-top: 0.25rem solid #6f42c1;
+.btn:hover {
+  transform: translateY(-1px);
 }
 
-.role-public .app-navbar {
-  border-top: 0.25rem solid #6c757d;
+.btn-primary {
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent-hover);
+  --bs-btn-hover-border-color: var(--color-accent-hover);
+  --bs-btn-active-bg: var(--color-accent-hover);
+  --bs-btn-active-border-color: var(--color-accent-hover);
 }
 
-.service-panel {
-  box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 8%);
+.btn-outline-primary {
+  --bs-btn-color: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent);
+  --bs-btn-hover-border-color: var(--color-accent);
 }
 
-.auth-panel,
-.dashboard-shell,
-.admin-panel,
-.customer-panel,
-.professional-panel,
-.search-panel,
-.service-card,
-.stat-card {
-  box-shadow: 0 0.5rem 1.5rem rgb(15 23 42 / 8%);
+.card {
+  border-color: var(--color-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+  transition: box-shadow .2s ease;
 }
 
-.auth-panel,
-.dashboard-shell,
-.admin-panel,
-.customer-panel,
-.professional-panel,
-.search-panel,
-.service-card,
-.stat-card,
-.table-responsive {
-  border-radius: 0.5rem;
+.card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
 }
 
-.dashboard-shell {
-  background: #ffffff;
-  border: 1px solid #dee2e6;
-  border-radius: 0.5rem;
-  padding: 1.5rem;
+.section-kicker {
+  letter-spacing: .08em;
 }
 
-.table td,
-.table th {
+.accent-rule {
+  width: 3rem;
+  height: .2rem;
+  background: var(--color-accent);
+}
+
+.table-minimal thead th {
+  color: var(--color-text-muted);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.table-minimal > :not(caption) > * > * {
+  border-bottom-color: var(--color-border);
+  padding-bottom: 1rem;
+  padding-top: 1rem;
   vertical-align: middle;
 }
 
 .assign-select {
   min-width: 12rem;
-}
-
-.form-label {
-  font-weight: 600;
 }
 
 .logout-button {

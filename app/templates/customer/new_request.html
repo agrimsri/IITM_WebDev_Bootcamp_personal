@@ -5,9 +5,11 @@
 {% block content %}
   <div class="row justify-content-center">
     <div class="col-lg-7">
-      <div class="customer-panel bg-white border rounded-3 p-4">
+      <div class="card">
+        <div class="card-body p-4 p-lg-5">
         <div class="mb-4">
-          <p class="text-uppercase small fw-semibold text-primary mb-2">Customer</p>
+          <div class="accent-rule rounded-pill mb-3"></div>
+          <p class="section-kicker text-uppercase small fw-semibold text-primary mb-2">Customer</p>
           <h1 class="h3 fw-semibold mb-1">New Service Request</h1>
           <p class="text-secondary mb-0">Choose a service, date, address, and short description.</p>
         </div>
@@ -43,6 +45,7 @@
             <a class="btn btn-outline-secondary" href="{{ url_for('customer.browse') }}">Cancel</a>
           </div>
         </form>
+        </div>
       </div>
     </div>
   </div>

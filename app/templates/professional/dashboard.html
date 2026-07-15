@@ -5,7 +5,8 @@
 {% block content %}
   <div class="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-md-center mb-4">
     <div>
-      <p class="text-uppercase small fw-semibold text-primary mb-2">Professional</p>
+      <div class="accent-rule rounded-pill mb-3"></div>
+      <p class="section-kicker text-uppercase small fw-semibold text-primary mb-2">Professional</p>
       <h1 class="h3 fw-semibold mb-1">Dashboard</h1>
       <p class="text-secondary mb-0">Track assigned, in-progress, and completed jobs.</p>
     </div>
@@ -15,9 +16,11 @@
   <div class="row g-3">
     {% for label, value in stats %}
       <div class="col-md-4">
-        <div class="stat-card bg-white border rounded-3 p-3 h-100">
+        <div class="card h-100">
+          <div class="card-body">
           <p class="text-secondary mb-1">{{ label }}</p>
           <p class="display-6 fw-semibold mb-0">{{ value }}</p>
+          </div>
         </div>
       </div>
     {% endfor %}

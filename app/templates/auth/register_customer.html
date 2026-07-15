@@ -3,10 +3,13 @@
 {% block title %}Customer Registration | Household Services{% endblock %}
 
 {% block content %}
-  <div class="row justify-content-center">
+  <div class="row justify-content-center py-lg-4">
     <div class="col-lg-7">
-      <div class="auth-panel border rounded-3 bg-white p-4">
-        <h1 class="h3 fw-semibold mb-3">Register as Customer</h1>
+      <div class="card">
+        <div class="card-body p-4 p-lg-5">
+        <div class="accent-rule rounded-pill mb-3"></div>
+        <h1 class="h3 fw-semibold mb-2">Register as Customer</h1>
+        <p class="text-secondary mb-4">Create an account to request and track household services.</p>
         <form method="POST" action="{{ url_for('auth.register_customer') }}">
           <div class="row g-3">
             <div class="col-md-6">
@@ -32,6 +35,7 @@
           </div>
           <button class="btn btn-primary mt-4" type="submit">Create Customer Account</button>
         </form>
+        </div>
       </div>
     </div>
   </div>

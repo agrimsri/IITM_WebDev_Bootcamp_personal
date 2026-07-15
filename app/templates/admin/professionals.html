@@ -5,12 +5,14 @@
 
 {% block content %}
   <div class="mb-4">
-    <p class="text-uppercase small fw-semibold text-primary mb-2">Admin</p>
+    <div class="accent-rule rounded-pill mb-3"></div>
+    <p class="section-kicker text-uppercase small fw-semibold text-primary mb-2">Admin</p>
     <h1 class="h3 fw-semibold mb-1">Professionals</h1>
     <p class="text-secondary mb-0">Approve new professionals and control access for existing ones.</p>
   </div>
 
-  <form class="search-panel bg-white border rounded-3 p-3 mb-4" method="GET" action="{{ url_for('admin.professionals') }}">
+  <form class="card mb-4" method="GET" action="{{ url_for('admin.professionals') }}">
+    <div class="card-body">
     <div class="row g-3 align-items-end">
       <div class="col-md-6">
         <label class="form-label" for="q">Search name or email</label>
@@ -31,10 +33,11 @@
         <button class="btn btn-primary" type="submit">Search</button>
       </div>
     </div>
+    </div>
   </form>
 
-  <div class="table-responsive bg-white border rounded-3">
-    <table class="table align-middle mb-0">
+  <div class="table-responsive card">
+    <table class="table table-hover table-minimal mb-0">
       <thead>
         <tr>
           <th>Name</th>

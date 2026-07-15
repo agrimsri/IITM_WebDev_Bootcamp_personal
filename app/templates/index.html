@@ -3,24 +3,58 @@
 {% block title %}Welcome | Household Services{% endblock %}
 
 {% block content %}
-  <section class="py-5">
-    <div class="row align-items-center g-4">
-      <div class="col-lg-7">
-        <p class="text-uppercase small fw-semibold text-primary mb-2">Day 1 app skeleton</p>
-        <h1 class="display-5 fw-bold">Welcome to Household Services</h1>
-        <p class="lead text-secondary mt-3">
-          A simple Flask application for booking trusted household service
-          professionals, built one readable layer at a time.
+  <section class="py-4 py-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="accent-rule rounded-pill mb-3"></div>
+        <p class="section-kicker text-uppercase small fw-semibold text-primary mb-2">Home services, simplified</p>
+        <h1 class="display-5 fw-semibold mb-3">Book trusted household professionals with less back-and-forth.</h1>
+        <p class="lead text-secondary mb-4">
+          Customers can find services and request visits, professionals can manage assigned work,
+          and admins can keep the marketplace tidy from one focused dashboard.
         </p>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <a class="btn btn-primary" href="{{ url_for('auth.register_customer') }}">Book a Service</a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('auth.register_professional') }}">Join as Professional</a>
+        </div>
       </div>
-      <div class="col-lg-5">
-        <div class="service-panel border rounded-3 p-4 bg-light">
-          <h2 class="h5 fw-semibold">Today's checkpoint</h2>
-          <ul class="mb-0 text-secondary">
-            <li>Flask application factory is wired.</li>
-            <li>SQLite database models are defined.</li>
-            <li>Bootstrap template shell is rendering.</li>
-          </ul>
+      <div class="col-lg-6">
+        <img
+          class="img-fluid rounded-4 border"
+          src="{{ url_for('static', filename='img/hero-home-services.png') }}"
+          alt="Household service professional helping at home"
+        >
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="section-kicker text-uppercase small fw-semibold text-primary mb-2">Customers</p>
+            <h2 class="h5 card-title">Request services quickly</h2>
+            <p class="card-text text-secondary mb-0">Browse active categories, choose a date, and track each request through completion.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="section-kicker text-uppercase small fw-semibold text-primary mb-2">Professionals</p>
+            <h2 class="h5 card-title">Manage assigned work</h2>
+            <p class="card-text text-secondary mb-0">Accept jobs, update progress, and keep profile details current in a calm workspace.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <p class="section-kicker text-uppercase small fw-semibold text-primary mb-2">Admins</p>
+            <h2 class="h5 card-title">Control the platform</h2>
+            <p class="card-text text-secondary mb-0">Approve professionals, curate categories, assign requests, and monitor account access.</p>
+          </div>
         </div>
       </div>
     </div>
